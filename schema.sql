@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS g_palermo_obras
+CREATE DATABASE IF NOT EXISTS g_palermo_obra
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE g_palermo_obras;
+USE g_palermo_obra;
 
 CREATE TABLE IF NOT EXISTS app_state (
   id INT PRIMARY KEY DEFAULT 1,
@@ -19,7 +19,14 @@ VALUES (
         'id', 'emp-1',
         'nome', 'Pinturas Paulista Ltda',
         'telefone', '(11) 98888-1111',
-        'banco', JSON_OBJECT('tipo', 'pix', 'chavePix', '11.222.333/0001-44'),
+        'banco', JSON_OBJECT(
+          'tipo', 'pix',
+          'chavePix', '11.222.333/0001-44',
+          'tipoConta', 'Conta Corrente',
+          'bancoNome', '',
+          'agencia', '',
+          'conta', ''
+        ),
         'criadoPor', 'Supervisor 01'
       )
     ),
