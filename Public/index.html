@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de G Palermo de Controle de obras</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --navy: #1e293b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --header-h: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-top: calc(var(--header-h) + 16px);
+      padding-bottom: 56px;
+    }
+
+    header.topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    nav.nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+
+    nav.nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .session-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .session-box select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .alert-banner {
+      background: var(--warn-bg);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .date-mismatch-alert {
+      background: var(--err-bg);
+      border: 1px solid #fca5a5;
+      color: var(--err);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    h3 { margin: 16px 0 10px; font-size: 0.98rem; color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      padding: 0;
+      cursor: pointer;
+      transform: scale(1.15);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(234, 88, 12, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: var(--err-bg); color: var(--err); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .bulk-bar {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #7c2d12;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--navy); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; color: #334155; }
+
+    tr.row-fora-agenda { background: #fff5f5; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-err { background: var(--err-bg); color: var(--err); }
+
+    .alert-inline {
+      display: block;
+      margin-top: 5px;
+      color: var(--err);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .subbox {
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .edit-highlight {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .date-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .chip-del {
+      background: none;
+      border: none;
+      color: var(--err);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.82rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .ai-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 44px;
+      z-index: 1050;
+      background: var(--navy);
+      color: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .ai-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 96px;
+      width: min(410px, calc(100vw - 32px));
+      max-height: 490px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      z-index: 1050;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-drawer.open { display: flex; }
+    .ai-head { background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .ai-log { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; }
+    .ai-msg { padding: 9px 11px; border-radius: 8px; line-height: 1.45; white-space: pre-line; }
+    .ai-bot { background: #f1f5f9; color: #0f172a; }
+    .ai-user { background: #ffedd5; color: #7c2d12; align-self: flex-end; max-width: 88%; }
+    .ai-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+
+    footer.app-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 990;
+    }
+
+    @media print {
+      header.topbar, footer.app-footer, .ai-fab, .ai-drawer, .no-print { display: none !important; }
+      body { padding: 0; background: #fff; }
+      .section { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">GP</span>
+      <span>Gestão de G Palermo de Controle de obras</span>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="empreiteiros">Empreiteiros</button>
+      <button class="tab-btn" data-tab="cadastro-obras">Cadastro de Obras</button>
+      <button class="tab-btn" data-tab="consulta-obras">Consulta de Obras</button>
+      <button class="tab-btn" data-tab="medicoes">Medições</button>
+      <button class="tab-btn" data-tab="consulta-medicoes">Consulta de Medições</button>
+      <button class="tab-btn" data-tab="agenda">Dias das Medições</button>
+      <button class="tab-btn" data-tab="datas">Todas as Datas</button>
+    </nav>
+
+    <div class="session-box">
+      <select id="roleSelect" title="Perfil de acesso">
+        <option value="supervisor">Supervisor</option>
+        <option value="admin">Administrador</option>
+      </select>
+      <select id="userSelect" title="Usuário ativo">
+        <option value="Supervisor 01">Supervisor 01</option>
+        <option value="Supervisor 02">Supervisor 02</option>
+        <option value="G Palermo (Admin)">G Palermo (Admin)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="correctionBanner" class="alert-banner">
+      <span id="correctionText"></span>
+      <button class="btn btn-warn btn-sm" onclick="openTab('consulta-obras')">Revisar na Consulta</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="section active">
+      <div class="card">
+        <h2>Dashboard de Controle</h2>
+        <div class="grid-4" id="kpiGrid"></div>
+      </div>
+      <div class="card">
+        <h3>Resumo das Obras Visíveis</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Obra</th>
+                <th>Empreiteiro</th>
+                <th>Status</th>
+                <th>Previsão Término</th>
+                <th>Valor Total</th>
+                <th>Supervisor</th>
+                <th>Correção</th>
+              </tr>
+            </thead>
+            <tbody id="dashObrasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPREITEIROS -->
+    <section id="tab-empreiteiros" class="section">
+      <div class="card">
+        <h2>Cadastro de Empreiteiro</h2>
+        <form id="formEmpreiteiro">
+          <input type="hidden" id="empId" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="empNome">Nome do empreiteiro *</label>
+              <input id="empNome" required placeholder="Ex.: Construtora Silva" />
+            </div>
+            <div class="field">
+              <label for="empTelefone">Telefone de contato</label>
+              <input id="empTelefone" placeholder="(11) 99999-9999" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBanco">
+              + Dados bancários (Pix / Depósito)
+            </button>
+          </div>
+
+          <div id="bancoBox" class="subbox" style="display:none;">
+            <div class="field">
+              <label for="tipoPagamento">Modalidade bancária</label>
+              <select id="tipoPagamento">
+                <option value="">Selecione</option>
+                <option value="pix">Chave Pix</option>
+                <option value="deposito">Depósito Bancário</option>
+              </select>
+            </div>
+
+            <div id="pixFields" style="display:none;">
+              <div class="field">
+                <label for="chavePix">Chave Pix</label>
+                <input id="chavePix" placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" />
+              </div>
+            </div>
+
+            <div id="depositoFields" style="display:none;">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="tipoConta">Tipo de conta</label>
+                  <select id="tipoConta">
+                    <option value="Conta Corrente">Conta Corrente</option>
+                    <option value="Conta Poupança">Conta Poupança</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bancoNome">Banco</label>
+                  <input id="bancoNome" placeholder="Ex.: Itaú, Bradesco, Nubank" />
+                </div>
+                <div class="field">
+                  <label for="agenciaNum">Número da agência</label>
+                  <input id="agenciaNum" placeholder="0001" />
+                </div>
+                <div class="field">
+                  <label for="contaNum">Número da conta</label>
+                  <input id="contaNum" placeholder="12345-6" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Salvar Empreiteiro</button>
+            <button type="button" class="btn btn-secondary" onclick="resetEmpreiteiroForm()">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Consulta de Empreiteiros Cadastrados</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome do Empreiteiro</th>
+                <th>Telefone</th>
+                <th>Dados Bancários</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="empreiteirosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CADASTRO DE OBRAS -->
+    <section id="tab-cadastro-obras" class="section">
+      <div class="card">
+        <h2>
+          <span>Cadastro de Obras</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('consulta-obras')">Ir para Consulta de Obras</button>
+        </h2>
+        <form id="formObra">
+          <input type="hidden" id="obraId" />
+          <div class="grid-3">
+            <div class="field">
+              <label for="obraNome">Nome da obra *</label>
+              <input id="obraNome" required placeholder="Ex.: Fachada Edifício Aurora" />
+            </div>
+            <div class="field">
+              <label for="obraServico">Tipo de serviço *</label>
+              <input id="obraServico" required placeholder="Ex.: Pintura predial e recuperação" />
+            </div>
+            <div class="field">
+              <label for="obraStatus">Status da obra</label>
+              <select id="obraStatus">
+                <option value="Selecionar">Selecionar</option>
+                <option value="À Iniciar">À Iniciar</option>
+                <option value="Em Andamento">Em Andamento</option>
+                <option value="Interrompida">Interrompida</option>
+                <option value="Concluída">Concluída</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="obraCep">CEP (busca automática)</label>
+              <input id="obraCep" maxlength="9" placeholder="09000-000" />
+            </div>
+            <div class="field">
+              <label for="obraLogradouro">Endereço / Logradouro</label>
+              <input id="obraLogradouro" placeholder="Preenchido pelo CEP ou digite" />
+            </div>
+            <div class="field">
+              <label for="obraNumero">Número</label>
+              <input id="obraNumero" placeholder="120" />
+            </div>
+            <div class="field">
+              <label for="obraComplemento">Complemento</label>
+              <input id="obraComplemento" placeholder="Torre A / Bloco" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="obraEmpreiteiro">Empreiteiro da obra *</label>
+              <div style="display:flex; gap:8px;">
+                <select id="obraEmpreiteiro" required></select>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('empreiteiros')">
+                  + Novo Empreiteiro
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="obraValorTotal">Valor Total da Empreita (R$) *</label>
+              <input type="number" step="0.01" min="0" id="obraValorTotal" required placeholder="100000.00" />
+            </div>
+          </div>
+
+          <h3>Síndico Atual e Mandato</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="sindicoNome">Nome do síndico atual</label>
+              <input id="sindicoNome" placeholder="Nome completo" />
+            </div>
+            <div class="field">
+              <label for="sindicoInicio">Início do mandato</label>
+              <input type="date" id="sindicoInicio" />
+            </div>
+            <div class="field">
+              <label for="sindicoFim">Fim do mandato</label>
+              <input type="date" id="sindicoFim" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleNovoSindico">
+              + Incluir novo síndico
+            </button>
+          </div>
+          <div id="novoSindicoBox" class="subbox" style="display:none;">
+            <div class="grid-3">
+              <div class="field">
+                <label for="novoSindicoNome">Novo síndico</label>
+                <input id="novoSindicoNome" placeholder="Nome do novo síndico" />
+              </div>
+              <div class="field">
+                <label for="novoSindicoInicio">Início do novo mandato</label>
+                <input type="date" id="novoSindicoInicio" />
+              </div>
+              <div class="field">
+                <label for="novoSindicoFim">Fim do novo mandato</label>
+                <input type="date" id="novoSindicoFim" />
+              </div>
+            </div>
+          </div>
+
+          <h3>Cronograma (Dias Úteis)</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="obraInicio">Data de início da obra</label>
+              <input type="date" id="obraInicio" />
+            </div>
+            <div class="field">
+              <label for="obraDiasUteis">Dias úteis de prazo</label>
+              <input type="number" min="1" id="obraDiasUteis" placeholder="30" />
+            </div>
+            <div class="field">
+              <label for="obraPrevisao">Previsão de término (automática)</label>
+              <input type="date" id="obraPrevisao" readonly />
+            </div>
+          </div>
+
+          <h3>Etapas da Obra e Saldo Disponível</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+            Saldo disponível para alocar em etapas: <strong id="saldoEtapasDisponivel">R$ 0,00</strong>
+          </p>
+          <div class="grid-3">
+            <div class="field">
+              <label for="etapaNome">Nome da etapa</label>
+              <input id="etapaNome" placeholder="Ex.: Preparação de superfície" />
+            </div>
+            <div class="field">
+              <label for="etapaValor">Valor da etapa (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="etapaValor" placeholder="25000.00" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" id="btnAddEtapa">Adicionar Etapa</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Etapa</th>
+                  <th>Valor Orçado</th>
+                  <th>Saldo Disponível</th>
+                  <th class="no-print">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="etapasDraftBody"></tbody>
+            </table>
+          </div>
+
+          <h3>Inserir Adendo (Soma à Etapa e ao Valor Total)</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="adendoNome">Nome do adendo</label>
+              <input id="adendoNome" placeholder="Ex.: Adendo lavagem cobertura" />
+            </div>
+            <div class="field">
+              <label for="adendoValor">Valor do adendo (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="adendoValor" placeholder="8000.00" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-warn" id="btnAddAdendo">Aplicar Adendo</button>
+            </div>
+          </div>
+
+          <h3>Diário de Obras e Informações Importantes</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="diarioNumero">Nº do registro do diário</label>
+              <input id="diarioNumero" placeholder="RDO-001" />
+            </div>
+            <div class="field">
+              <label for="diarioData">Data do comentário</label>
+              <input type="date" id="diarioData" />
+            </div>
+            <div class="field">
+              <label for="infoImportante">Informação importante</label>
+              <input id="infoImportante" placeholder="Ex.: Vazamento pré-existente na laje" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="diarioComentario">Comentário do diário de obras</label>
+            <textarea id="diarioComentario" rows="2" placeholder="Descreva o andamento, condições climáticas ou ocorrências..."></textarea>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Salvar Obra</button>
+            <button type="button" class="btn btn-secondary" onclick="resetObraForm()">Nova / Limpar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- CONSULTA DE OBRAS -->
+    <section id="tab-consulta-obras" class="section">
+      <div class="card">
+        <h2>
+          <span>Consulta de Obras</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="resetObraForm(); openTab('cadastro-obras')">+ Cadastrar Nova Obra</button>
+        </h2>
+        <div class="grid-3 no-print">
+          <div class="field">
+            <label for="filtroObraNome">Selecionar por obra</label>
+            <select id="filtroObraNome" onchange="renderObrasConsulta()"></select>
+          </div>
+          <div class="field">
+            <label for="filtroObraEmp">Selecionar por empreiteiro</label>
+            <select id="filtroObraEmp" onchange="renderObrasConsulta()"></select>
+          </div>
+          <div class="field">
+            <label for="filtroObraStatus">Selecionar por status</label>
+            <select id="filtroObraStatus" onchange="renderObrasConsulta()">
+              <option value="">Todos os status</option>
+              <option value="Selecionar">Selecionar</option>
+              <option value="À Iniciar">À Iniciar</option>
+              <option value="Em Andamento">Em Andamento</option>
+              <option value="Interrompida">Interrompida</option>
+              <option value="Concluída">Concluída</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Obra / Endereço</th>
+                <th>Empreiteiro</th>
+                <th>Status</th>
+                <th>Total / Etapas</th>
+                <th>Diário & Alertas</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="obrasConsultaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDIÇÕES -->
+    <section id="tab-medicoes" class="section">
+      <div class="card">
+        <h2>
+          <span id="medFormTitle">Lançamento de Medições dos Empreiteiros</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('consulta-medicoes')">Ir para Consulta de Medições</button>
+        </h2>
+
+        <div id="medEditBanner" class="edit-highlight"></div>
+
+        <form id="formMedicao">
+          <input type="hidden" id="medEditId" />
+          <div class="grid-3">
+            <div class="field">
+              <label for="medEmp">1. Empreiteiro *</label>
+              <select id="medEmp" required></select>
+            </div>
+            <div class="field">
+              <label for="medObra">2. Obra do empreiteiro *</label>
+              <select id="medObra" required></select>
+            </div>
+            <div class="field">
+              <label for="medData">Data de pagamento *</label>
+              <input type="date" id="medData" required />
+            </div>
+          </div>
+
+          <div class="subbox" id="excluirMedicaoBox">
+            <div class="grid-2" style="align-items:end;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="medExcluirSelect">Excluir medição existente da obra selecionada</label>
+                <select id="medExcluirSelect">
+                  <option value="">Selecione uma medição para excluir...</option>
+                </select>
+              </div>
+              <div class="actions-row" style="margin-top:0;">
+                <button type="button" class="btn btn-danger" onclick="excluirMedicaoSelecionadaNaAba()">
+                  Excluir Medição Selecionada
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h3>Etapas com Saldo Disponível (1 ou mais na mesma data)</h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Selecionar</th>
+                  <th>Etapa</th>
+                  <th>Valor da Etapa</th>
+                  <th>Saldo Atual</th>
+                  <th>Valor a Pagar (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="medEtapasBody"></tbody>
+            </table>
+          </div>
+
+          <h3>Despesa Extraordinária / Prejuízo (Abate de Etapa com Saldo)</h3>
+          <div class="grid-4">
+            <div class="field">
+              <label for="despNome">Nome da despesa / prejuízo</label>
+              <input id="despNome" placeholder="Ex.: Respingo de tinta em vidro" />
+            </div>
+            <div class="field">
+              <label for="despEtapaId">Etapa de onde será descontado</label>
+              <select id="despEtapaId"></select>
+            </div>
+            <div class="field">
+              <label for="despValor">Valor da despesa (R$)</label>
+              <input type="number" step="0.01" min="0" id="despValor" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label for="medObs">Observação</label>
+              <input id="medObs" placeholder="Observação opcional" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary" id="btnSubmitMedicao">Registrar Medição</button>
+            <button type="button" class="btn btn-danger" id="btnExcluirMedicaoAtual" style="display:none;" onclick="excluirMedicaoAtualEmEdicao()">
+              Excluir Esta Medição
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="cancelarEdicaoMedicao()">Cancelar / Limpar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- CONSULTA DE MEDIÇÕES -->
+    <section id="tab-consulta-medicoes" class="section">
+      <div class="card">
+        <h2>
+          <span>Consulta de Medições</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="cancelarEdicaoMedicao(); openTab('medicoes')">+ Nova Medição</button>
+        </h2>
+        <div class="grid-2 no-print">
+          <div class="field">
+            <label for="filtroMedObra">Consultar por nome da obra</label>
+            <select id="filtroMedObra" onchange="renderMedicoes()"></select>
+          </div>
+          <div class="field">
+            <label for="filtroMedEmp">Consultar por nome do empreiteiro</label>
+            <select id="filtroMedEmp" onchange="renderMedicoes()"></select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Medição Nº</th>
+                <th>Data</th>
+                <th>Empreiteiro / Obra</th>
+                <th>Pagamentos & Descontos</th>
+                <th>Observação</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="medicoesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAS DAS MEDIÇÕES -->
+    <section id="tab-agenda" class="section">
+      <div class="card">
+        <h2>
+          <span id="agFormTitle">Configuração dos Dias das Medições por Obra</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('datas')">Ver Todas as Datas</button>
+        </h2>
+
+        <div id="agEditBanner" class="edit-highlight"></div>
+
+        <form id="formAgenda">
+          <input type="hidden" id="agEditId" />
+          <div class="grid-4">
+            <div class="field">
+              <label for="agEmp">Empreiteiro</label>
+              <select id="agEmp"></select>
+            </div>
+            <div class="field">
+              <label for="agObra">Obra do empreiteiro (1 sequência por obra)</label>
+              <select id="agObra"></select>
+            </div>
+            <div class="field">
+              <label for="agPeriodo">Periodicidade</label>
+              <select id="agPeriodo">
+                <option value="1">A cada 01 semana</option>
+                <option value="2">A cada 02 semanas</option>
+                <option value="3">A cada 03 semanas</option>
+                <option value="4">A cada 04 semanas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="agQtdDatas">Quantidade de datas na sequência</label>
+              <select id="agQtdDatas">
+                <option value="2">02 datas</option>
+                <option value="3">03 datas</option>
+                <option value="4">04 datas</option>
+                <option value="6" selected>06 datas</option>
+                <option value="8">08 datas</option>
+                <option value="10">10 datas</option>
+                <option value="12">12 datas</option>
+                <option value="16">16 datas</option>
+                <option value="20">20 datas</option>
+                <option value="24">24 datas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="agDataBase">Data base</label>
+              <input type="date" id="agDataBase" />
+            </div>
+            <div class="field">
+              <label for="agAjusteTipo">Ajuste de dias</label>
+              <select id="agAjusteTipo">
+                <option value="sem">Sem alterar</option>
+                <option value="adiantar">Adiantar (+ dias)</option>
+                <option value="atrasar">Atrasar (- dias)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="agDias">Número de dias</label>
+              <input type="number" min="0" value="0" id="agDias" />
+            </div>
+            <div class="field">
+              <label for="agDataAlvo">Data de pagamento a ajustar (mantém periodicidade nas seguintes)</label>
+              <input type="date" id="agDataAlvo" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="agObs">Observação</label>
+            <input id="agObs" placeholder="Ex.: Ajuste combinado com síndico" />
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary" id="btnSubmitAgenda">Salvar Configuração</button>
+            <button type="button" class="btn btn-danger" id="btnExcluirAgendaAtual" style="display:none;" onclick="excluirSequenciaAtualEmEdicao()">
+              Excluir Esta Sequência
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetAgendaForm()">Cancelar / Limpar</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="compartilharTexto('Configuração de Dias das Medições - Gestão de G Palermo')">Compartilhar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Sequências de Datas Cadastradas por Obra</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Empreiteiro / Obra</th>
+                <th>Periodicidade, Qtd & Base</th>
+                <th>Datas da Sequência (clique no × para excluir data)</th>
+                <th>Observação</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="agendaListaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TODAS AS DATAS DE MEDIÇÕES -->
+    <section id="tab-datas" class="section">
+      <div class="card">
+        <h2>
+          <span>Consulta de Todas as Datas de Medições</span>
+          <div class="actions-row no-print" style="margin-top:0;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelecionarTodasDatas()">
+              Selecionar / Limpar Todas
+            </button>
+          </div>
+        </h2>
+
+        <div id="dateMismatchAlert" class="date-mismatch-alert no-print">
+          <span id="dateMismatchText"></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('agenda')">Ir para Dias das Medições</button>
+        </div>
+
+        <div class="grid-3 no-print">
+          <div class="field">
+            <label for="filtroDataEmp">Empreiteiro</label>
+            <select id="filtroDataEmp" onchange="renderTodasDatas()"></select>
+          </div>
+          <div class="field">
+            <label for="filtroDataObra">Obra</label>
+            <select id="filtroDataObra" onchange="renderTodasDatas()"></select>
+          </div>
+          <div class="field">
+            <label for="filtroDataTipo">Tipo de data de medição</label>
+            <select id="filtroDataTipo" onchange="renderTodasDatas()">
+              <option value="todas">Todas</option>
+              <option value="paga">Medição paga</option>
+              <option value="programada">Pagamento programado</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="datasBulkBar" class="bulk-bar no-print">
+          <span id="datasBulkCount">0 data(s) selecionada(s)</span>
+          <div class="actions-row" style="margin-top:0; align-items:center;">
+            <select id="bulkAjusteTipo" style="width:auto; padding:5px 8px; font-size:0.78rem;">
+              <option value="adiantar">Adiantar (+ dias)</option>
+              <option value="atrasar">Atrasar (- dias)</option>
+            </select>
+            <input type="number" id="bulkAjusteDias" min="1" value="1" style="width:74px; padding:5px 8px; font-size:0.78rem;" title="Número de dias" />
+            <button type="button" class="btn btn-warn btn-sm" onclick="ajustarDatasSelecionadasMantendoPeriodicidade()">
+              Ajustar Selecionadas
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="excluirDatasProgramadasSelecionadas()">
+              Excluir Programadas Selecionadas
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+              Imprimir
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="compartilharDatasSelecionadas()">
+              Compartilhar Selecionadas
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th class="no-print" style="width:36px;">
+                  <input type="checkbox" id="chkTodasDatas" title="Selecionar todas as datas cadastradas" onchange="onChangeChkTodasDatas(this)" />
+                </th>
+                <th>Data</th>
+                <th>Empreiteiro</th>
+                <th>Obra</th>
+                <th>Situação & Conferência</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="todasDatasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="ai-fab" id="aiFab" onclick="toggleAI()">Agente IA</button>
+  <div class="ai-drawer" id="aiDrawer">
+    <div class="ai-head">
+      <span>Agente IA — Guia por Aba & Dados</span>
+      <button style="background:none;border:none;color:#fff;cursor:pointer;font-weight:700;" onclick="toggleAI()">✕</button>
+    </div>
+    <div class="ai-log" id="aiLog">
+      <div class="ai-msg ai-bot">Olá! Pergunte como usar qualquer aba (ex.: "como cadastrar empreiteiros?", "como cadastrar obras?", "como lançar medições?") ou consulte dados específicos.</div>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input id="aiInput" placeholder="Ex.: Como cadastrar empreiteiros?" required />
+      <button class="btn btn-primary btn-sm" type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <footer class="app-footer">
+    Copy@right G Palermo — <span id="autoYear"></span> • Gestão de G Palermo de Controle de obras
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "g_palermo_obras_v1";
+    document.getElementById("autoYear").textContent = new Date().getFullYear();
+
+    const defaultState = {
+      empreiteiros: [
+        { id: "emp-1", nome: "Pinturas Paulista Ltda", telefone: "(11) 98888-1111", banco: { tipo: "pix", chavePix: "11.222.333/0001-44" }, criadoPor: "Supervisor 01" }
+      ],
+      obras: [],
+      medicoes: [],
+      agendas: []
+    };
+
+    let state = loadState();
+    let etapasDraft = [];
+    let medicaoEmEdicaoBackup = null;
+    let selectedDataKeys = new Set();
+    let lastRenderedDatas = [];
+
+    function normalizeState(raw) {
+      const base = { ...defaultState, ...(raw || {}) };
+      base.empreiteiros = Array.isArray(base.empreiteiros) ? base.empreiteiros : [];
+      base.obras = Array.isArray(base.obras) ? base.obras : [];
+      base.medicoes = Array.isArray(base.medicoes) ? base.medicoes : [];
+      base.agendas = (Array.isArray(base.agendas) ? base.agendas : []).map(ag => ({
+        ...ag,
+        qtdDatas: Number(ag.qtdDatas || 6),
+        datasExcluidas: Array.isArray(ag.datasExcluidas) ? ag.datasExcluidas : []
+      }));
+      return base;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return normalizeState(raw ? JSON.parse(raw) : defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    async function pushToServer() {
+      try {
+        await fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch {}
+    }
+
+    async function syncFromServer() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const remote = await res.json();
+        state = normalizeState(remote);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      } catch {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      pushToServer();
+    }
+
+    function currentRole() { return document.getElementById("roleSelect").value; }
+    function currentUser() { return document.getElementById("userSelect").value; }
+    function canAccess(recordOwner) { return currentRole() === "admin" || recordOwner === currentUser(); }
+
+    function fmtBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function todayIso() { return new Date().toISOString().slice(0, 10); }
+
+    function addDaysIso(isoDate, deltaDays) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + Number(deltaDays || 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function addBusinessDays(startDateStr, days) {
+      if (!startDateStr || !days || days < 1) return "";
+      const [y, m, d] = startDateStr.split("-").map(Number);
+      const cur = new Date(y, m - 1, d);
+      let added = 0;
+      while (added < Number(days)) {
+        cur.setDate(cur.getDate() + 1);
+        const dow = cur.getDay();
+        if (dow !== 0 && dow !== 6) added++;
+      }
+      return cur.toISOString().slice(0, 10);
+    }
+
+    function isObraEncerradaParaFuturas(obra) {
+      if (!obra) return false;
+      if (obra.status === "Concluída") return true;
+      const saldoTotal = (obra.etapas || []).reduce((acc, et) => acc + Number(et.saldo || 0), 0);
+      return saldoTotal <= 0.0001;
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tabName));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => openTab(btn.dataset.tab));
+    });
+
+    document.getElementById("roleSelect").addEventListener("change", renderAll);
+    document.getElementById("userSelect").addEventListener("change", renderAll);
+
+    /* Empreiteiros */
+    document.getElementById("btnToggleBanco").addEventListener("click", () => {
+      const box = document.getElementById("bancoBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("tipoPagamento").addEventListener("change", (e) => {
+      document.getElementById("pixFields").style.display = e.target.value === "pix" ? "block" : "none";
+      document.getElementById("depositoFields").style.display = e.target.value === "deposito" ? "block" : "none";
+    });
+
+    document.getElementById("formEmpreiteiro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("empNome").value.trim();
+      if (!nome) return alert("Nome do empreiteiro é obrigatório.");
+
+      const id = document.getElementById("empId").value || "emp-" + Date.now();
+      const tipoPag = document.getElementById("tipoPagamento").value;
+      const banco = {
+        tipo: tipoPag,
+        chavePix: document.getElementById("chavePix").value.trim(),
+        tipoConta: document.getElementById("tipoConta").value,
+        bancoNome: document.getElementById("bancoNome").value.trim(),
+        agencia: document.getElementById("agenciaNum").value.trim(),
+        conta: document.getElementById("contaNum").value.trim()
+      };
+
+      const existingIdx = state.empreiteiros.findIndex(x => x.id === id);
+      const record = {
+        id,
+        nome,
+        telefone: document.getElementById("empTelefone").value.trim(),
+        banco,
+        criadoPor: existingIdx >= 0 ? state.empreiteiros[existingIdx].criadoPor : currentUser()
+      };
+
+      if (existingIdx >= 0) state.empreiteiros[existingIdx] = record;
+      else state.empreiteiros.push(record);
+
+      saveState();
+      resetEmpreiteiroForm();
+    });
+
+    function resetEmpreiteiroForm() {
+      document.getElementById("formEmpreiteiro").reset();
+      document.getElementById("empId").value = "";
+      document.getElementById("bancoBox").style.display = "none";
+      document.getElementById("pixFields").style.display = "none";
+      document.getElementById("depositoFields").style.display = "none";
+    }
+
+    function editEmpreiteiro(id) {
+      const emp = state.empreiteiros.find(x => x.id === id);
+      if (!emp) return;
+      openTab("empreiteiros");
+      document.getElementById("empId").value = emp.id;
+      document.getElementById("empNome").value = emp.nome;
+      document.getElementById("empTelefone").value = emp.telefone || "";
+      if (emp.banco?.tipo) {
+        document.getElementById("bancoBox").style.display = "block";
+        document.getElementById("tipoPagamento").value = emp.banco.tipo;
+        document.getElementById("chavePix").value = emp.banco.chavePix || "";
+        document.getElementById("tipoConta").value = emp.banco.tipoConta || "Conta Corrente";
+        document.getElementById("bancoNome").value = emp.banco.bancoNome || "";
+        document.getElementById("agenciaNum").value = emp.banco.agencia || "";
+        document.getElementById("contaNum").value = emp.banco.conta || "";
+        document.getElementById("pixFields").style.display = emp.banco.tipo === "pix" ? "block" : "none";
+        document.getElementById("depositoFields").style.display = emp.banco.tipo === "deposito" ? "block" : "none";
+      }
+    }
+
+    function deleteEmpreiteiro(id) {
+      if (!confirm("Excluir este empreiteiro?")) return;
+      state.empreiteiros = state.empreiteiros.filter(x => x.id !== id);
+      saveState();
+    }
+
+    /* CEP automático */
+    document.getElementById("obraCep").addEventListener("blur", async (e) => {
+      const cep = e.target.value.replace(/\D/g, "");
+      if (cep.length !== 8) return;
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const data = await res.json();
+        if (!data.erro) {
+          const parts = [data.logradouro, data.bairro, `${data.localidade}/${data.uf}`].filter(Boolean);
+          document.getElementById("obraLogradouro").value = parts.join(" - ");
+        }
+      } catch {}
+    });
+
+    /* Cronograma */
+    function updatePrevisaoObra() {
+      const inicio = document.getElementById("obraInicio").value;
+      const dias = Number(document.getElementById("obraDiasUteis").value);
+      document.getElementById("obraPrevisao").value = addBusinessDays(inicio, dias);
+    }
+    document.getElementById("obraInicio").addEventListener("change", updatePrevisaoObra);
+    document.getElementById("obraDiasUteis").addEventListener("input", updatePrevisaoObra);
+
+    /* Etapas e Adendo */
+    function getTotalOrcadoDraft() { return Number(document.getElementById("obraValorTotal").value || 0); }
+    function getSomaEtapasDraft() { return etapasDraft.reduce((acc, et) => acc + Number(et.valor || 0), 0); }
+
+    function renderEtapasDraft() {
+      const total = getTotalOrcadoDraft();
+      const soma = getSomaEtapasDraft();
+      const saldo = Math.max(0, total - soma);
+      document.getElementById("saldoEtapasDisponivel").textContent = fmtBRL(saldo);
+
+      const tbody = document.getElementById("etapasDraftBody");
+      tbody.innerHTML = etapasDraft.map((et, idx) => `
+        <tr>
+          <td>${et.nome}</td>
+          <td>${fmtBRL(et.valor)}</td>
+          <td>${fmtBRL(et.saldo)}</td>
+          <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="removeEtapaDraft(${idx})">Remover</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhuma etapa adicionada.</td></tr>`;
+    }
+
+    document.getElementById("obraValorTotal").addEventListener("input", renderEtapasDraft);
+
+    document.getElementById("btnAddEtapa").addEventListener("click", () => {
+      const nome = document.getElementById("etapaNome").value.trim();
+      const valor = Number(document.getElementById("etapaValor").value);
+      const total = getTotalOrcadoDraft();
+      const somaAtual = getSomaEtapasDraft();
+
+      if (!nome || valor <= 0) return alert("Informe nome e valor válido da etapa.");
+      if (total <= 0) return alert("Informe primeiro o Valor Total da Empreita.");
+      if (valor > total) return alert("O valor da etapa não pode ser superior ao Valor Total da Empreita.");
+      if (somaAtual + valor > total) {
+        return alert(`Saldo insuficiente. Disponível para alocar: ${fmtBRL(total - somaAtual)}.`);
+      }
+
+      etapasDraft.push({
+        id: "et-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        nome,
+        valor,
+        saldo: valor
+      });
+      document.getElementById("etapaNome").value = "";
+      document.getElementById("etapaValor").value = "";
+      renderEtapasDraft();
+    });
+
+    function removeEtapaDraft(idx) {
+      etapasDraft.splice(idx, 1);
+      renderEtapasDraft();
+    }
+
+    document.getElementById("btnAddAdendo").addEventListener("click", () => {
+      const nomeAdendo = document.getElementById("adendoNome").value.trim();
+      const valorAdendo = Number(document.getElementById("adendoValor").value);
+      if (!nomeAdendo || valorAdendo <= 0) return alert("Informe nome e valor do adendo.");
+
+      const totalAtual = getTotalOrcadoDraft();
+      const novoTotal = totalAtual + valorAdendo;
+      document.getElementById("obraValorTotal").value = novoTotal.toFixed(2);
+
+      etapasDraft.push({
+        id: "et-adendo-" + Date.now(),
+        nome: `Adendo: ${nomeAdendo}`,
+        valor: valorAdendo,
+        saldo: valorAdendo
+      });
+
+      document.getElementById("adendoNome").value = "";
+      document.getElementById("adendoValor").value = "";
+      renderEtapasDraft();
+    });
+
+    document.getElementById("btnToggleNovoSindico").addEventListener("click", () => {
+      const box = document.getElementById("novoSindicoBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("formObra").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("obraNome").value.trim();
+      const servico = document.getElementById("obraServico").value.trim();
+      const empreiteiroId = document.getElementById("obraEmpreiteiro").value;
+      const valorTotal = getTotalOrcadoDraft();
+
+      if (!nome || !servico || !empreiteiroId || valorTotal <= 0) {
+        return alert("Preencha nome, serviço, empreiteiro e valor total da empreita.");
+      }
+
+      if (getSomaEtapasDraft() > valorTotal + 0.001) {
+        return alert("A soma das etapas não pode ultrapassar o valor total da empreita.");
+      }
+
+      const id = document.getElementById("obraId").value || "obra-" + Date.now();
+      const idx = state.obras.findIndex(o => o.id === id);
+
+      const sindicos = [];
+      const sNome = document.getElementById("sindicoNome").value.trim();
+      if (sNome) {
+        sindicos.push({
+          nome: sNome,
+          inicio: document.getElementById("sindicoInicio").value,
+          fim: document.getElementById("sindicoFim").value,
+          atual: true
+        });
+      }
+      const nsNome = document.getElementById("novoSindicoNome").value.trim();
+      if (nsNome) {
+        sindicos.forEach(s => s.atual = false);
+        sindicos.push({
+          nome: nsNome,
+          inicio: document.getElementById("novoSindicoInicio").value,
+          fim: document.getElementById("novoSindicoFim").value,
+          atual: true
+        });
+      }
+
+      const obraObj = {
+        id,
+        nome,
+        servico,
+        status: document.getElementById("obraStatus").value,
+        cep: document.getElementById("obraCep").value.trim(),
+        logradouro: document.getElementById("obraLogradouro").value.trim(),
+        numero: document.getElementById("obraNumero").value.trim(),
+        complemento: document.getElementById("obraComplemento").value.trim(),
+        empreiteiroId,
+        valorTotal,
+        sindicos,
+        inicio: document.getElementById("obraInicio").value,
+        diasUteis: Number(document.getElementById("obraDiasUteis").value || 0),
+        previsao: document.getElementById("obraPrevisao").value,
+        etapas: structuredClone(etapasDraft),
+        diario: {
+          numero: document.getElementById("diarioNumero").value.trim(),
+          data: document.getElementById("diarioData").value,
+          comentario: document.getElementById("diarioComentario").value.trim(),
+          infoImportante: document.getElementById("infoImportante").value.trim()
+        },
+        criadoPor: idx >= 0 ? state.obras[idx].criadoPor : currentUser(),
+        correcaoPendente: false,
+        motivoCorrecao: ""
+      };
+
+      if (idx >= 0) state.obras[idx] = obraObj;
+      else state.obras.push(obraObj);
+
+      saveState();
+      resetObraForm();
+      alert("Obra salva com sucesso.");
+      openTab("consulta-obras");
+    });
+
+    function resetObraForm() {
+      document.getElementById("formObra").reset();
+      document.getElementById("obraId").value = "";
+      etapasDraft = [];
+      renderEtapasDraft();
+    }
+
+    function editObra(id) {
+      const o = state.obras.find(x => x.id === id);
+      if (!o) return;
+      openTab("cadastro-obras");
+      document.getElementById("obraId").value = o.id;
+      document.getElementById("obraNome").value = o.nome;
+      document.getElementById("obraServico").value = o.servico;
+      document.getElementById("obraStatus").value = o.status;
+      document.getElementById("obraCep").value = o.cep || "";
+      document.getElementById("obraLogradouro").value = o.logradouro || "";
+      document.getElementById("obraNumero").value = o.numero || "";
+      document.getElementById("obraComplemento").value = o.complemento || "";
+      document.getElementById("obraEmpreiteiro").value = o.empreiteiroId;
+      document.getElementById("obraValorTotal").value = o.valorTotal;
+      document.getElementById("obraInicio").value = o.inicio || "";
+      document.getElementById("obraDiasUteis").value = o.diasUteis || "";
+      document.getElementById("obraPrevisao").value = o.previsao || "";
+
+      const atual = o.sindicos?.find(s => s.atual) || o.sindicos?.[0];
+      document.getElementById("sindicoNome").value = atual?.nome || "";
+      document.getElementById("sindicoInicio").value = atual?.inicio || "";
+      document.getElementById("sindicoFim").value = atual?.fim || "";
+
+      document.getElementById("diarioNumero").value = o.diario?.numero || "";
+      document.getElementById("diarioData").value = o.diario?.data || "";
+      document.getElementById("diarioComentario").value = o.diario?.comentario || "";
+      document.getElementById("infoImportante").value = o.diario?.infoImportante || "";
+
+      etapasDraft = structuredClone(o.etapas || []);
+      renderEtapasDraft();
+    }
+
+    function deleteObra(id) {
+      if (!confirm("Excluir esta obra?")) return;
+      state.obras = state.obras.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function exigirCorrecaoObra(id) {
+      const motivo = prompt("Informe o motivo da correção exigida ao supervisor:");
+      if (!motivo) return;
+      const o = state.obras.find(x => x.id === id);
+      if (o) {
+        o.correcaoPendente = true;
+        o.motivoCorrecao = motivo;
+        saveState();
+      }
+    }
+
+    /* Medições */
+    function renumerarMedicoes() {
+      state.medicoes.forEach((m, index) => {
+        m.numero = String(index + 1).padStart(3, "0");
+      });
+    }
+
+    function estornarMedicaoDaObra(med) {
+      const obra = state.obras.find(o => o.id === med.obraId);
+      if (!obra) return;
+
+      (med.pagamentos || []).forEach(p => {
+        const etapa = obra.etapas.find(e => e.id === p.etapaId);
+        if (etapa) {
+          etapa.saldo = Number((Number(etapa.saldo || 0) + Number(p.valor || 0)).toFixed(2));
+        }
+      });
+
+      if (med.despesa && med.despesa.valor > 0) {
+        obra.etapas = obra.etapas.filter(e => e.id !== med.despesa.etapaGeradaId);
+        const etapaOrigem = obra.etapas.find(e => e.id === med.despesa.etapaOrigemId || e.nome === med.despesa.etapaOrigem);
+        if (etapaOrigem) {
+          etapaOrigem.valor = Number((Number(etapaOrigem.valor || 0) + Number(med.despesa.valor || 0)).toFixed(2));
+          etapaOrigem.saldo = Number((Number(etapaOrigem.saldo || 0) + Number(med.despesa.valor || 0)).toFixed(2));
+        }
+      }
+    }
+
+    function popularSeletorExcluirMedicao() {
+      const obraId = document.getElementById("medObra").value;
+      const sel = document.getElementById("medExcluirSelect");
+      const lista = state.medicoes.filter(m => canAccess(m.criadoPor) && (!obraId || m.obraId === obraId));
+      sel.innerHTML = `<option value="">Selecione uma medição para excluir...</option>` +
+        lista.map(m => `<option value="${m.id}">Medição #${m.numero} — Data ${m.data}</option>`).join("");
+    }
+
+    function syncMedObras(selectedObraId = "") {
+      const empId = document.getElementById("medEmp").value;
+      const selObra = document.getElementById("medObra");
+      const obrasEmp = state.obras.filter(o => o.empreiteiroId === empId && canAccess(o.criadoPor));
+      selObra.innerHTML = `<option value="">Selecione a obra</option>` +
+        obrasEmp.map(o => `<option value="${o.id}">${o.nome}</option>`).join("");
+      if (selectedObraId) selObra.value = selectedObraId;
+      popularSeletorExcluirMedicao();
+      renderMedEtapas();
+    }
+
+    function renderMedEtapas(preFillMed = null) {
+      const obraId = document.getElementById("medObra").value;
+      const obra = state.obras.find(o => o.id === obraId);
+      const tbody = document.getElementById("medEtapasBody");
+      const despSel = document.getElementById("despEtapaId");
+
+      if (!obra) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Selecione um empreiteiro e obra.</td></tr>`;
+        despSel.innerHTML = `<option value="">Nenhuma etapa disponível</option>`;
+        return;
+      }
+
+      const disponiveis = (obra.etapas || []).filter(et => Number(et.saldo) > 0);
+      tbody.innerHTML = disponiveis.map(et => {
+        const pagoAnterior = preFillMed?.pagamentos?.find(p => p.etapaId === et.id);
+        const checkedAttr = pagoAnterior ? "checked" : "";
+        const valAttr = pagoAnterior ? `value="${Number(pagoAnterior.valor).toFixed(2)}"` : "";
+        return `
+          <tr>
+            <td><input type="checkbox" class="med-chk" data-etid="${et.id}" ${checkedAttr} /></td>
+            <td>${et.nome}</td>
+            <td>${fmtBRL(et.valor)}</td>
+            <td>${fmtBRL(et.saldo)}</td>
+            <td>
+              <input type="number" step="0.01" min="0.01" max="${et.saldo}" class="med-val" data-etid="${et.id}" placeholder="0.00" ${valAttr} />
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="color:var(--muted)">Todas as etapas desta obra estão com saldo zerado.</td></tr>`;
+
+      despSel.innerHTML = `<option value="">Selecione a etapa</option>` +
+        disponiveis.map(et => `<option value="${et.id}">${et.nome} (Saldo: ${fmtBRL(et.saldo)})</option>`).join("");
+
+      if (preFillMed?.despesa) {
+        document.getElementById("despNome").value = preFillMed.despesa.nome || "";
+        document.getElementById("despValor").value = Number(preFillMed.despesa.valor || 0).toFixed(2);
+        const origem = disponiveis.find(et => et.id === preFillMed.despesa.etapaOrigemId || et.nome === preFillMed.despesa.etapaOrigem);
+        if (origem) despSel.value = origem.id;
+      }
+    }
+
+    document.getElementById("medEmp").addEventListener("change", () => syncMedObras());
+    document.getElementById("medObra").addEventListener("change", () => {
+      popularSeletorExcluirMedicao();
+      renderMedEtapas();
+    });
+
+    function editarCorrigirMedicao(id) {
+      const idx = state.medicoes.findIndex(m => m.id === id);
+      if (idx < 0) return;
+
+      const medOriginal = structuredClone(state.medicoes[idx]);
+      medicaoEmEdicaoBackup = medOriginal;
+
+      estornarMedicaoDaObra(state.medicoes[idx]);
+      state.medicoes.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      openTab("medicoes");
+      document.getElementById("medEditId").value = medOriginal.id;
+      document.getElementById("medFormTitle").textContent = `Atualizar / Corrigir Medição #${medOriginal.numero}`;
+      const banner = document.getElementById("medEditBanner");
+      banner.style.display = "block";
+      banner.textContent = `Editando Medição #${medOriginal.numero}. Ajuste a data ou os valores e clique em "Salvar Alterações da Medição" ou "Excluir Esta Medição".`;
+      document.getElementById("btnSubmitMedicao").textContent = "Salvar Alterações da Medição";
+      document.getElementById("btnExcluirMedicaoAtual").style.display = "inline-flex";
+
+      document.getElementById("medEmp").value = medOriginal.empreiteiroId;
+      syncMedObras(medOriginal.obraId);
+      document.getElementById("medData").value = medOriginal.data || "";
+      document.getElementById("medObs").value = medOriginal.obs || "";
+      renderMedEtapas(medOriginal);
+    }
+
+    function cancelarEdicaoMedicao() {
+      if (medicaoEmEdicaoBackup) {
+        const obra = state.obras.find(o => o.id === medicaoEmEdicaoBackup.obraId);
+        if (obra) {
+          medicaoEmEdicaoBackup.pagamentos.forEach(p => {
+            const et = obra.etapas.find(x => x.id === p.etapaId);
+            if (et) et.saldo = Number((Number(et.saldo) - Number(p.valor)).toFixed(2));
+          });
+          if (medicaoEmEdicaoBackup.despesa && medicaoEmEdicaoBackup.despesa.valor > 0) {
+            const etOrig = obra.etapas.find(x => x.id === medicaoEmEdicaoBackup.despesa.etapaOrigemId || x.nome === medicaoEmEdicaoBackup.despesa.etapaOrigem);
+            if (etOrig) {
+              etOrig.saldo = Number((Number(etOrig.saldo) - Number(medicaoEmEdicaoBackup.despesa.valor)).toFixed(2));
+              etOrig.valor = Number((Number(etOrig.valor) - Number(medicaoEmEdicaoBackup.despesa.valor)).toFixed(2));
+            }
+            obra.etapas.push({
+              id: medicaoEmEdicaoBackup.despesa.etapaGeradaId || ("et-desp-" + Date.now()),
+              nome: `Despesa/Prejuízo: ${medicaoEmEdicaoBackup.despesa.nome} (descontado de ${medicaoEmEdicaoBackup.despesa.etapaOrigem})`,
+              valor: medicaoEmEdicaoBackup.despesa.valor,
+              saldo: 0
+            });
+          }
+        }
+        state.medicoes.push(medicaoEmEdicaoBackup);
+        renumerarMedicoes();
+        medicaoEmEdicaoBackup = null;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      document.getElementById("formMedicao").reset();
+      document.getElementById("medEditId").value = "";
+      document.getElementById("medFormTitle").textContent = "Lançamento de Medições dos Empreiteiros";
+      document.getElementById("medEditBanner").style.display = "none";
+      document.getElementById("btnSubmitMedicao").textContent = "Registrar Medição";
+      document.getElementById("btnExcluirMedicaoAtual").style.display = "none";
+      renderAll();
+    }
+
+    function excluirMedicaoAtualEmEdicao() {
+      if (!medicaoEmEdicaoBackup) return;
+      if (!confirm(`Excluir definitivamente a Medição #${medicaoEmEdicaoBackup.numero}? Os valores serão estornados para a obra.`)) return;
+      medicaoEmEdicaoBackup = null;
+      document.getElementById("formMedicao").reset();
+      document.getElementById("medEditId").value = "";
+      document.getElementById("medFormTitle").textContent = "Lançamento de Medições dos Empreiteiros";
+      document.getElementById("medEditBanner").style.display = "none";
+      document.getElementById("btnSubmitMedicao").textContent = "Registrar Medição";
+      document.getElementById("btnExcluirMedicaoAtual").style.display = "none";
+      renumerarMedicoes();
+      saveState();
+      alert("Medição excluída e saldos estornados.");
+    }
+
+    function excluirMedicaoSelecionadaNaAba() {
+      const selId = document.getElementById("medExcluirSelect").value;
+      if (!selId) return alert("Selecione uma medição no campo ao lado para excluir.");
+      deleteMedicao(selId);
+    }
+
+    document.getElementById("formMedicao").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const empId = document.getElementById("medEmp").value;
+      const obraId = document.getElementById("medObra").value;
+      const dataPag = document.getElementById("medData").value;
+      const obra = state.obras.find(o => o.id === obraId);
+      if (!empId || !obra || !dataPag) return alert("Preencha empreiteiro, obra e data de pagamento.");
+
+      const pagamentos = [];
+      try {
+        document.querySelectorAll(".med-chk:checked").forEach(chk => {
+          const etId = chk.dataset.etid;
+          const inputVal = document.querySelector(`.med-val[data-etid="${etId}"]`);
+          const valor = Number(inputVal?.value || 0);
+          const etapa = obra.etapas.find(x => x.id === etId);
+          if (!etapa) return;
+          if (valor <= 0 || valor > etapa.valor || valor > etapa.saldo) {
+            throw new Error(`Valor inválido na etapa "${etapa.nome}". Máximo permitido: ${fmtBRL(Math.min(etapa.valor, etapa.saldo))}.`);
+          }
+          etapa.saldo = Number((etapa.saldo - valor).toFixed(2));
+          pagamentos.push({ etapaId: etId, etapaNome: etapa.nome, valor });
+        });
+      } catch (err) {
+        return alert(err.message);
+      }
+
+      const despNome = document.getElementById("despNome").value.trim();
+      const despEtapaId = document.getElementById("despEtapaId").value;
+      const despValor = Number(document.getElementById("despValor").value || 0);
+      let despesaObj = null;
+
+      if (despValor > 0) {
+        if (!despNome || !despEtapaId) return alert("Informe nome e etapa para a despesa/prejuízo.");
+        const etapaOrigem = obra.etapas.find(x => x.id === despEtapaId);
+        if (!etapaOrigem || etapaOrigem.saldo < despValor) {
+          return alert("A etapa selecionada não possui saldo suficiente para abater a despesa.");
+        }
+        etapaOrigem.saldo = Number((etapaOrigem.saldo - despValor).toFixed(2));
+        etapaOrigem.valor = Number((etapaOrigem.valor - despValor).toFixed(2));
+
+        const etapaDespId = "et-desp-" + Date.now();
+        const etapaDespesaNome = `Despesa/Prejuízo: ${despNome} (descontado de ${etapaOrigem.nome})`;
+        obra.etapas.push({
+          id: etapaDespId,
+          nome: etapaDespesaNome,
+          valor: despValor,
+          saldo: 0
+        });
+        despesaObj = {
+          nome: despNome,
+          valor: despValor,
+          etapaOrigem: etapaOrigem.nome,
+          etapaOrigemId: etapaOrigem.id,
+          etapaGeradaId: etapaDespId
+        };
+      }
+
+      if (pagamentos.length === 0 && !despesaObj) {
+        return alert("Selecione ao menos uma etapa para pagar ou informe uma despesa/prejuízo.");
+      }
+
+      const editingId = document.getElementById("medEditId").value;
+      const seqNum = medicaoEmEdicaoBackup
+        ? medicaoEmEdicaoBackup.numero
+        : String(state.medicoes.length + 1).padStart(3, "0");
+
+      state.medicoes.push({
+        id: editingId || ("med-" + Date.now()),
+        numero: seqNum,
+        data: dataPag,
+        empreiteiroId: empId,
+        obraId,
+        pagamentos,
+        despesa: despesaObj,
+        obs: document.getElementById("medObs").value.trim(),
+        criadoPor: medicaoEmEdicaoBackup ? medicaoEmEdicaoBackup.criadoPor : currentUser()
+      });
+
+      medicaoEmEdicaoBackup = null;
+      document.getElementById("medEditId").value = "";
+      document.getElementById("medFormTitle").textContent = "Lançamento de Medições dos Empreiteiros";
+      document.getElementById("medEditBanner").style.display = "none";
+      document.getElementById("btnSubmitMedicao").textContent = "Registrar Medição";
+      document.getElementById("btnExcluirMedicaoAtual").style.display = "none";
+
+      saveState();
+      document.getElementById("formMedicao").reset();
+      alert("Medição salva e atualizada com sucesso.");
+      openTab("consulta-medicoes");
+    });
+
+    function deleteMedicao(id) {
+      const med = state.medicoes.find(m => m.id === id);
+      if (!med) return;
+      if (!confirm(`Excluir a Medição #${med.numero}? Os valores serão estornados para os saldos da obra.`)) return;
+      estornarMedicaoDaObra(med);
+      state.medicoes = state.medicoes.filter(m => m.id !== id);
+      renumerarMedicoes();
+      saveState();
+    }
+
+    /* Agenda */
+    function gerarDatasDaAgenda(ag) {
+      const obra = state.obras.find(o => o.id === ag.obraId);
+      const encerrada = isObraEncerradaParaFuturas(obra);
+      const hoje = todayIso();
+      const excluidas = new Set(ag.datasExcluidas || []);
+      const passoDias = Number(ag.periodo || 1) * 7;
+      const qtdDesejada = Math.max(2, Number(ag.qtdDatas || 6));
+
+      const delta = ag.ajusteTipo === "adiantar"
+        ? Number(ag.dias || 0)
+        : ag.ajusteTipo === "atrasar"
+        ? -Number(ag.dias || 0)
+        : 0;
+
+      const totalSlots = qtdDesejada + 8;
+      const baseRaw = [];
+      for (let i = 0; i < totalSlots; i++) {
+        baseRaw.push(addDaysIso(ag.dataBase, i * passoDias));
+      }
+
+      let anchorIndex = -1;
+      if (delta !== 0 && ag.dataAlvo) {
+        anchorIndex = baseRaw.findIndex(d => d === ag.dataAlvo);
+        if (anchorIndex < 0) {
+          const foundIdx = baseRaw.findIndex(d => d >= ag.dataAlvo);
+          anchorIndex = foundIdx >= 0 ? foundIdx : 0;
+        }
+      }
+
+      const candidatos = [];
+      let anchorAdjustedIso = null;
+      let stepsAfterAnchor = 0;
+
+      for (let i = 0; i < baseRaw.length; i++) {
+        const rawIso = baseRaw[i];
+        let finalIso = rawIso;
+
+        if (delta !== 0) {
+          if (anchorIndex >= 0) {
+            if (i === anchorIndex) {
+              finalIso = addDaysIso(rawIso, delta);
+              anchorAdjustedIso = finalIso;
+              stepsAfterAnchor = 0;
+            } else if (i > anchorIndex && anchorAdjustedIso) {
+              stepsAfterAnchor += 1;
+              finalIso = addDaysIso(anchorAdjustedIso, stepsAfterAnchor * passoDias);
+            }
+          } else {
+            finalIso = addDaysIso(rawIso, delta);
+          }
+        }
+
+        if (excluidas.has(finalIso) || excluidas.has(rawIso)) continue;
+        if (encerrada && finalIso > hoje) continue;
+
+        candidatos.push({
+          id: `${ag.id}-dt-${i}`,
+          agendaId: ag.id,
+          data: finalIso,
+          dataOriginal: rawIso,
+          empreiteiroId: ag.empreiteiroId,
+          obraId: ag.obraId,
+          criadoPor: ag.criadoPor
+        });
+      }
+
+      let selecionadas = candidatos.slice(0, qtdDesejada);
+
+      if (!encerrada) {
+        let futurasCount = selecionadas.filter(d => d.data > hoje).length;
+        if (futurasCount < 2) {
+          const ultimaData = selecionadas.length > 0
+            ? selecionadas[selecionadas.length - 1].data
+            : (delta !== 0 ? addDaysIso(ag.dataBase, delta) : ag.dataBase);
+
+          let cursor = ultimaData;
+          let guard = 0;
+          while (futurasCount < 2 && guard < 24) {
+            cursor = addDaysIso(cursor, passoDias);
+            guard += 1;
+            if (excluidas.has(cursor)) continue;
+            const jaExiste = selecionadas.some(x => x.data === cursor);
+            if (!jaExiste) {
+              selecionadas.push({
+                id: `${ag.id}-rep-${guard}`,
+                agendaId: ag.id,
+                data: cursor,
+                dataOriginal: cursor,
+                empreiteiroId: ag.empreiteiroId,
+                obraId: ag.obraId,
+                criadoPor: ag.criadoPor
+              });
+              if (cursor > hoje) futurasCount += 1;
+            }
+          }
+        }
+      }
+
+      return selecionadas;
+    }
+
+    function isDataMedicaoNaSequenciaDaObra(obraId, dataIso) {
+      const agendasDaObra = state.agendas.filter(a => a.obraId === obraId);
+      if (agendasDaObra.length === 0) return false;
+      const datasAgendadas = new Set(
+        agendasDaObra.flatMap(ag => gerarDatasDaAgenda(ag).map(d => d.data))
+      );
+      return datasAgendadas.has(dataIso);
+    }
+
+    function excluirSequenciaAgenda(agendaId) {
+      const ag = state.agendas.find(a => a.id === agendaId);
+      if (!ag) return;
+      const obraNome = state.obras.find(o => o.id === ag.obraId)?.nome || "esta obra";
+      if (!confirm(`Excluir toda a sequência de datas de medição da obra "${obraNome}"?`)) return;
+      state.agendas = state.agendas.filter(a => a.id !== agendaId);
+      if (document.getElementById("agEditId").value === agendaId) resetAgendaForm();
+      saveState();
+    }
+
+    function excluirSequenciaAtualEmEdicao() {
+      const editId = document.getElementById("agEditId").value;
+      if (!editId) return;
+      excluirSequenciaAgenda(editId);
+    }
+
+    function excluirDataEspecificaAgenda(agendaId, dataStr) {
+      const ag = state.agendas.find(a => a.id === agendaId);
+      if (!ag) return;
+      if (!confirm(`Excluir a data específica ${dataStr} desta sequência?`)) return;
+      ag.datasExcluidas = Array.from(new Set([...(ag.datasExcluidas || []), dataStr]));
+      saveState();
+    }
+
+    function getDataKey(item) {
+      return `${item.isProgramada ? "prog" : "med"}::${item.agendaId || item.id}::${item.data}::${item.obraId}`;
+    }
+
+    function toggleSelecaoDataItem(key, checked) {
+      if (checked) selectedDataKeys.add(key);
+      else selectedDataKeys.delete(key);
+      atualizarBarraSelecaoDatas();
+    }
+
+    function onChangeChkTodasDatas(masterChk) {
+      if (masterChk.checked) lastRenderedDatas.forEach(item => selectedDataKeys.add(getDataKey(item)));
+      else lastRenderedDatas.forEach(item => selectedDataKeys.delete(getDataKey(item)));
+      renderTodasDatas();
+    }
+
+    function toggleSelecionarTodasDatas() {
+      const todasJaMarcadas = lastRenderedDatas.length > 0 && lastRenderedDatas.every(item => selectedDataKeys.has(getDataKey(item)));
+      if (todasJaMarcadas) lastRenderedDatas.forEach(item => selectedDataKeys.delete(getDataKey(item)));
+      else lastRenderedDatas.forEach(item => selectedDataKeys.add(getDataKey(item)));
+      renderTodasDatas();
+    }
+
+    function atualizarBarraSelecaoDatas() {
+      const count = selectedDataKeys.size;
+      const bar = document.getElementById("datasBulkBar");
+      const lbl = document.getElementById("datasBulkCount");
+      if (count > 0) {
+        bar.style.display = "flex";
+        lbl.textContent = `${count} data(s) selecionada(s)`;
+      } else {
+        bar.style.display = "none";
+      }
+    }
+
+    function ajustarDatasSelecionadasMantendoPeriodicidade() {
+      const tipo = document.getElementById("bulkAjusteTipo").value;
+      const dias = Number(document.getElementById("bulkAjusteDias").value || 0);
+      if (!dias || dias < 1) return alert("Informe o número de dias para o ajuste.");
+
+      const selecionadas = lastRenderedDatas.filter(item => selectedDataKeys.has(getDataKey(item)) && item.isProgramada);
+      if (selecionadas.length === 0) return alert("Selecione ao menos uma data programada para ajustar.");
+
+      const porAgenda = new Map();
+      selecionadas.forEach(item => {
+        if (!porAgenda.has(item.agendaId)) porAgenda.set(item.agendaId, []);
+        porAgenda.get(item.agendaId).push(item);
+      });
+
+      porAgenda.forEach((itens, agendaId) => {
+        const ag = state.agendas.find(a => a.id === agendaId);
+        if (!ag) return;
+        itens.sort((a, b) => a.dataOriginal.localeCompare(b.dataOriginal));
+        const primeira = itens[0];
+        ag.ajusteTipo = tipo;
+        ag.dias = dias;
+        ag.dataAlvo = primeira.dataOriginal;
+      });
+
+      selectedDataKeys.clear();
+      saveState();
+      alert("Data ajustada mantendo a periodicidade nas datas subsequentes selecionadas.");
+    }
+
+    function excluirDatasProgramadasSelecionadas() {
+      const selecionadas = lastRenderedDatas.filter(item => selectedDataKeys.has(getDataKey(item)) && item.isProgramada);
+      if (selecionadas.length === 0) return alert("Selecione uma ou mais datas programadas para excluir.");
+      if (!confirm(`Excluir ${selecionadas.length} data(s) programada(s) selecionada(s)?`)) return;
+
+      selecionadas.forEach(item => {
+        const ag = state.agendas.find(a => a.id === item.agendaId);
+        if (ag) ag.datasExcluidas = Array.from(new Set([...(ag.datasExcluidas || []), item.data]));
+        selectedDataKeys.delete(getDataKey(item));
+      });
+      saveState();
+    }
+
+    function compartilharDatasSelecionadas() {
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+      const obraMap = Object.fromEntries(state.obras.map(o => [o.id, o.nome]));
+      const selecionadas = lastRenderedDatas.filter(item => selectedDataKeys.has(getDataKey(item)));
+      if (selecionadas.length === 0) return alert("Selecione ao menos uma data para compartilhar.");
+      const linhas = selecionadas.map(d =>
+        `• ${d.data} — ${obraMap[d.obraId] || "-"} (${empMap[d.empreiteiroId] || "-"}) [${d.situacao}]`
+      ).join("\n");
+      compartilharTexto(`Datas de Medição Selecionadas:\n${linhas}`);
+    }
+
+    function syncAgObras(selectedObraId = "") {
+      const empId = document.getElementById("agEmp").value;
+      const sel = document.getElementById("agObra");
+      const lista = state.obras.filter(o => o.empreiteiroId === empId && canAccess(o.criadoPor));
+      sel.innerHTML = `<option value="">Selecione a obra</option>` +
+        lista.map(o => `<option value="${o.id}">${o.nome}</option>`).join("");
+      if (selectedObraId) sel.value = selectedObraId;
+    }
+    document.getElementById("agEmp").addEventListener("change", () => syncAgObras());
+
+    function editarCorrigirAgenda(agendaId, dataAlvoSugerida = "") {
+      const ag = state.agendas.find(a => a.id === agendaId);
+      if (!ag) return;
+      openTab("agenda");
+      document.getElementById("agEditId").value = ag.id;
+      document.getElementById("agFormTitle").textContent = "Atualizar / Corrigir Dias das Medições da Obra";
+      const banner = document.getElementById("agEditBanner");
+      banner.style.display = "block";
+      banner.textContent = "Editando sequência da obra selecionada. Ajuste quantidade de datas, periodicidade ou data a ajustar.";
+      document.getElementById("btnSubmitAgenda").textContent = "Salvar Atualização da Sequência";
+      document.getElementById("btnExcluirAgendaAtual").style.display = "inline-flex";
+
+      document.getElementById("agEmp").value = ag.empreiteiroId;
+      syncAgObras(ag.obraId);
+      document.getElementById("agPeriodo").value = String(ag.periodo);
+      document.getElementById("agQtdDatas").value = String(ag.qtdDatas || 6);
+      document.getElementById("agDataBase").value = ag.dataBase || "";
+      document.getElementById("agAjusteTipo").value = ag.ajusteTipo || "sem";
+      document.getElementById("agDias").value = ag.dias ?? 0;
+      document.getElementById("agDataAlvo").value = dataAlvoSugerida || ag.dataAlvo || "";
+      document.getElementById("agObs").value = ag.obs || "";
+    }
+
+    function irAjustarDataNaAgenda(agendaId, dataOriginalItem) {
+      if (!agendaId) {
+        alert("Esta data pertence a um lançamento de medição. Para alterar datas da programação da obra, utilize uma data da sequência configurada em Dias das Medições.");
+        return;
+      }
+      editarCorrigirAgenda(agendaId, dataOriginalItem);
+    }
+
+    function resetAgendaForm() {
+      document.getElementById("formAgenda").reset();
+      document.getElementById("agEditId").value = "";
+      document.getElementById("agQtdDatas").value = "6";
+      document.getElementById("agFormTitle").textContent = "Configuração dos Dias das Medições por Obra";
+      document.getElementById("agEditBanner").style.display = "none";
+      document.getElementById("btnSubmitAgenda").textContent = "Salvar Configuração";
+      document.getElementById("btnExcluirAgendaAtual").style.display = "none";
+      syncAgObras();
+    }
+
+    document.getElementById("formAgenda").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("agEditId").value;
+      const empId = document.getElementById("agEmp").value;
+      const obraId = document.getElementById("agObra").value;
+      const periodo = Number(document.getElementById("agPeriodo").value);
+      const qtdDatas = Number(document.getElementById("agQtdDatas").value || 6);
+      const dataBase = document.getElementById("agDataBase").value;
+      const ajusteTipo = document.getElementById("agAjusteTipo").value;
+      const dias = Number(document.getElementById("agDias").value || 0);
+      const dataAlvo = document.getElementById("agDataAlvo").value;
+      const obs = document.getElementById("agObs").value.trim();
+
+      if (!empId || !obraId || !dataBase) return alert("Selecione empreiteiro, obra e data base.");
+
+      const jaExisteParaObra = state.agendas.find(a => a.obraId === obraId && a.id !== editId);
+      if (jaExisteParaObra) {
+        return alert("Já existe uma sequência de datas cadastrada para esta obra. Use 'Atualizar / Corrigir' na sequência existente.");
+      }
+
+      const anterior = editId ? state.agendas.find(a => a.id === editId) : null;
+      const registro = {
+        id: editId || ("ag-" + Date.now()),
+        empreiteiroId: empId,
+        obraId,
+        periodo,
+        qtdDatas,
+        dataBase,
+        ajusteTipo,
+        dias,
+        dataAlvo,
+        obs,
+        datasExcluidas: anterior?.datasExcluidas || [],
+        criadoPor: anterior?.criadoPor || currentUser()
+      };
+
+      if (editId) {
+        const idx = state.agendas.findIndex(a => a.id === editId);
+        if (idx >= 0) state.agendas[idx] = registro;
+        else state.agendas.push(registro);
+      } else {
+        state.agendas.push(registro);
+      }
+
+      saveState();
+      resetAgendaForm();
+      alert("Sequência de datas salva com sucesso.");
+    });
+
+    function compartilharTexto(resumo) {
+      if (navigator.share) {
+        navigator.share({ title: "Gestão de G Palermo", text: resumo }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(resumo);
+        alert("Resumo copiado para compartilhamento.");
+      }
+    }
+
+    function renderAll() {
+      const visibleObras = state.obras.filter(o => canAccess(o.criadoPor));
+      const pendentes = visibleObras.filter(o => o.correcaoPendente);
+      const banner = document.getElementById("correctionBanner");
+
+      if (pendentes.length > 0 && currentRole() === "supervisor") {
+        banner.style.display = "flex";
+        document.getElementById("correctionText").textContent =
+          `Atenção: O Administrador solicitou correção em ${pendentes.length} obra(s): ${pendentes.map(p => `${p.nome} (${p.motivoCorrecao})`).join(" | ")}`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      const totalContratado = visibleObras.reduce((a, b) => a + Number(b.valorTotal || 0), 0);
+      const totalPago = state.medicoes
+        .filter(m => canAccess(m.criadoPor))
+        .reduce((a, m) => a + m.pagamentos.reduce((x, y) => x + Number(y.valor || 0), 0), 0);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Obras Visíveis</div><div class="kpi-val">${visibleObras.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Empreiteiros</div><div class="kpi-val">${state.empreiteiros.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Valor Total Contratado</div><div class="kpi-val">${fmtBRL(totalContratado)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Medido / Pago</div><div class="kpi-val">${fmtBRL(totalPago)}</div></div>
+      `;
+
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+
+      document.getElementById("dashObrasBody").innerHTML = visibleObras.map(o => `
+        <tr>
+          <td><strong>${o.nome}</strong><br><span style="color:var(--muted);font-size:0.78rem">${o.servico}</span></td>
+          <td>${empMap[o.empreiteiroId] || "-"}</td>
+          <td><span class="badge b-warn">${o.status}</span></td>
+          <td>${o.previsao || "-"}</td>
+          <td>${fmtBRL(o.valorTotal)}</td>
+          <td>${o.criadoPor}</td>
+          <td>${o.correcaoPendente ? `<span class="badge b-err">Correção: ${o.motivoCorrecao}</span>` : `<span class="badge b-ok">OK</span>`}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" style="color:var(--muted)">Nenhuma obra cadastrada.</td></tr>`;
+
+      document.getElementById("empreiteirosBody").innerHTML = state.empreiteiros.map(e => {
+        const infoBanco = e.banco?.tipo === "pix"
+          ? `Pix: ${e.banco.chavePix || "-"}`
+          : e.banco?.tipo === "deposito"
+          ? `${e.banco.tipoConta} • ${e.banco.bancoNome} • Ag ${e.banco.agencia} • Cc ${e.banco.conta}`
+          : "Não informado";
+        return `
+          <tr>
+            <td><strong>${e.nome}</strong></td>
+            <td>${e.telefone || "-"}</td>
+            <td>${infoBanco}</td>
+            <td class="no-print">
+              <button class="btn btn-secondary btn-sm" onclick="editEmpreiteiro('${e.id}')">Atualizar</button>
+              <button class="btn btn-secondary btn-sm" onclick="compartilharTexto('Empreiteiro: ${e.nome} | Tel: ${e.telefone || ""} | ${infoBanco}')">Compartilhar / Imprimir</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteEmpreiteiro('${e.id}')">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Nenhum empreiteiro cadastrado.</td></tr>`;
+
+      const empOptions = `<option value="">Selecione</option>` +
+        state.empreiteiros.map(e => `<option value="${e.id}">${e.nome}</option>`).join("");
+      document.getElementById("obraEmpreiteiro").innerHTML = empOptions;
+      document.getElementById("medEmp").innerHTML = empOptions;
+      document.getElementById("agEmp").innerHTML = empOptions;
+
+      const obraOptions = `<option value="">Todas as obras</option>` +
+        visibleObras.map(o => `<option value="${o.id}">${o.nome}</option>`).join("");
+      document.getElementById("filtroObraNome").innerHTML = obraOptions;
+      document.getElementById("filtroMedObra").innerHTML = obraOptions;
+      document.getElementById("filtroDataObra").innerHTML = obraOptions;
+
+      const empFilterOpts = `<option value="">Todos os empreiteiros</option>` +
+        state.empreiteiros.map(e => `<option value="${e.id}">${e.nome}</option>`).join("");
+      document.getElementById("filtroObraEmp").innerHTML = empFilterOpts;
+      document.getElementById("filtroMedEmp").innerHTML = empFilterOpts;
+      document.getElementById("filtroDataEmp").innerHTML = empFilterOpts;
+
+      popularSeletorExcluirMedicao();
+      renderEtapasDraft();
+      renderObrasConsulta();
+      renderMedicoes();
+      renderAgendaLista();
+      renderTodasDatas();
+    }
+
+    function renderObrasConsulta() {
+      const fObra = document.getElementById("filtroObraNome").value;
+      const fEmp = document.getElementById("filtroObraEmp").value;
+      const fStatus = document.getElementById("filtroObraStatus").value;
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+
+      const list = state.obras.filter(o =>
+        canAccess(o.criadoPor) &&
+        (!fObra || o.id === fObra) &&
+        (!fEmp || o.empreiteiroId === fEmp) &&
+        (!fStatus || o.status === fStatus)
+      );
+
+      document.getElementById("obrasConsultaBody").innerHTML = list.map(o => {
+        const etapasTxt = (o.etapas || []).map(et => `${et.nome}: ${fmtBRL(et.valor)} (Saldo ${fmtBRL(et.saldo)})`).join("<br>");
+        const adminBtn = currentRole() === "admin"
+          ? `<button class="btn btn-warn btn-sm" onclick="exigirCorrecaoObra('${o.id}')">Exigir Correção</button>`
+          : "";
+        return `
+          <tr>
+            <td>
+              <strong>${o.nome}</strong> (${o.servico})<br>
+              <span style="font-size:0.78rem;color:var(--muted)">CEP ${o.cep || "-"} • ${o.logradouro || ""} ${o.numero || ""} ${o.complemento || ""}</span>
+            </td>
+            <td>${empMap[o.empreiteiroId] || "-"}</td>
+            <td><span class="badge b-warn">${o.status}</span></td>
+            <td><strong>${fmtBRL(o.valorTotal)}</strong><br><span style="font-size:0.78rem">${etapasTxt || "Sem etapas"}</span></td>
+            <td style="font-size:0.78rem">
+              RDO ${o.diario?.numero || "-"} (${o.diario?.data || "-"}): ${o.diario?.comentario || "-"}<br>
+              ${o.diario?.infoImportante ? `<strong style="color:var(--err)">Obs: ${o.diario.infoImportante}</strong>` : ""}
+            </td>
+            <td class="no-print">
+              <button class="btn btn-secondary btn-sm" onclick="editObra('${o.id}')">Atualizar</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir</button>
+              <button class="btn btn-secondary btn-sm" onclick="compartilharTexto('Obra: ${o.nome} | Status: ${o.status} | Total: ${fmtBRL(o.valorTotal)}')">Compartilhar</button>
+              ${adminBtn}
+              <button class="btn btn-danger btn-sm" onclick="deleteObra('${o.id}')">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhuma obra encontrada.</td></tr>`;
+    }
+
+    function renderMedicoes() {
+      const fObra = document.getElementById("filtroMedObra").value;
+      const fEmp = document.getElementById("filtroMedEmp").value;
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+      const obraMap = Object.fromEntries(state.obras.map(o => [o.id, o.nome]));
+
+      const list = state.medicoes.filter(m =>
+        canAccess(m.criadoPor) &&
+        (!fObra || m.obraId === fObra) &&
+        (!fEmp || m.empreiteiroId === fEmp)
+      );
+
+      document.getElementById("medicoesBody").innerHTML = list.map(m => {
+        const pags = (m.pagamentos || []).map(p => `${p.etapaNome}: ${fmtBRL(p.valor)}`).join("<br>");
+        const desp = m.despesa ? `<br><span style="color:var(--err)">Prejuízo "${m.despesa.nome}": -${fmtBRL(m.despesa.valor)} (${m.despesa.etapaOrigem})</span>` : "";
+        return `
+          <tr>
+            <td><strong>#${m.numero}</strong></td>
+            <td>${m.data}</td>
+            <td>${empMap[m.empreiteiroId] || "-"}<br><span style="font-size:0.78rem;color:var(--muted)">${obraMap[m.obraId] || "-"}</span></td>
+            <td>${pags}${desp}</td>
+            <td>${m.obs || "-"}</td>
+            <td class="no-print">
+              <button class="btn btn-warn btn-sm" onclick="editarCorrigirMedicao('${m.id}')">Atualizar / Corrigir</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir</button>
+              <button class="btn btn-secondary btn-sm" onclick="compartilharTexto('Medição #${m.numero} - ${obraMap[m.obraId] || ""} - Data ${m.data}')">Compartilhar</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMedicao('${m.id}')">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhuma medição lançada.</td></tr>`;
+    }
+
+    function renderAgendaLista() {
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+      const obraMap = Object.fromEntries(state.obras.map(o => [o.id, o.nome]));
+      const obraObjMap = Object.fromEntries(state.obras.map(o => [o.id, o]));
+      const list = state.agendas.filter(a => canAccess(a.criadoPor));
+
+      document.getElementById("agendaListaBody").innerHTML = list.map(a => {
+        const obra = obraObjMap[a.obraId];
+        const encerrada = isObraEncerradaParaFuturas(obra);
+        const datas = gerarDatasDaAgenda(a);
+        const chips = datas.map(d => `
+          <span class="date-chip">
+            ${d.data}
+            <button type="button" class="chip-del" title="Excluir esta data específica" onclick="excluirDataEspecificaAgenda('${a.id}', '${d.data}')">×</button>
+          </span>
+        `).join("") || `<span style="color:var(--muted);font-size:0.78rem">${encerrada ? "Obra concluída ou com saldo zerado: datas futuras removidas." : "Nenhuma data ativa nesta sequência."}</span>`;
+
+        const encerradaBadge = encerrada
+          ? `<br><span class="badge b-err" style="margin-top:4px">${obra?.status === "Concluída" ? "Obra Concluída" : "Saldo Zerado"}</span>`
+          : "";
+
+        return `
+          <tr>
+            <td><strong>${obraMap[a.obraId] || "-"}</strong><br><span style="font-size:0.78rem;color:var(--muted)">${empMap[a.empreiteiroId] || "-"}</span>${encerradaBadge}</td>
+            <td>A cada 0${a.periodo} sem. • ${a.qtdDatas || 6} datas<br><span style="font-size:0.78rem">Base: ${a.dataBase} • ${a.ajusteTipo} (${a.dias}d)</span></td>
+            <td><div class="date-pill-list">${chips}</div></td>
+            <td>${a.obs || "-"}</td>
+            <td class="no-print">
+              <button class="btn btn-warn btn-sm" onclick="editarCorrigirAgenda('${a.id}')">Atualizar / Corrigir</button>
+              <button class="btn btn-danger btn-sm" onclick="excluirSequenciaAgenda('${a.id}')">Excluir Sequência</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir</button>
+              <button class="btn btn-secondary btn-sm" onclick="compartilharTexto('Agenda ${obraMap[a.obraId] || ""} - Base ${a.dataBase} - A cada 0${a.periodo} sem.')">Compartilhar</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nenhuma sequência salva.</td></tr>`;
+    }
+
+    function renderTodasDatas() {
+      const fEmp = document.getElementById("filtroDataEmp").value;
+      const fObra = document.getElementById("filtroDataObra").value;
+      const fTipo = document.getElementById("filtroDataTipo").value;
+      const today = todayIso();
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+      const obraMap = Object.fromEntries(state.obras.map(o => [o.id, o.nome]));
+
+      const datasProgramadas = state.agendas.flatMap(ag => gerarDatasDaAgenda(ag));
+      const medicoesLancadas = state.medicoes.map(m => {
+        const naSequencia = isDataMedicaoNaSequenciaDaObra(m.obraId, m.data);
+        return {
+          id: m.id,
+          medicaoId: m.id,
+          numeroMedicao: m.numero,
+          agendaId: "",
+          data: m.data,
+          dataOriginal: m.data,
+          empreiteiroId: m.empreiteiroId,
+          obraId: m.obraId,
+          criadoPor: m.criadoPor,
+          isProgramada: false,
+          isMedicaoLancada: true,
+          foraDaSequencia: !naSequencia
+        };
+      });
+
+      const combined = [
+        ...medicoesLancadas,
+        ...datasProgramadas.map(d => ({ ...d, isProgramada: true, isMedicaoLancada: false, foraDaSequencia: false }))
+      ].filter(item =>
+        canAccess(item.criadoPor) &&
+        (!fEmp || item.empreiteiroId === fEmp) &&
+        (!fObra || item.obraId === fObra)
+      );
+
+      const enriched = combined.map(item => {
+        const paga = item.isMedicaoLancada ? true : item.data <= today;
+        const situacao = item.isMedicaoLancada
+          ? `Medição #${item.numeroMedicao} lançada`
+          : (paga ? "Medição paga" : "Pagamento programado");
+        return { ...item, situacao, paga };
+      }).filter(item => {
+        if (fTipo === "paga") return item.paga;
+        if (fTipo === "programada") return !item.paga;
+        return true;
+      }).sort((a, b) => a.data.localeCompare(b.data));
+
+      lastRenderedDatas = enriched;
+
+      const divergentes = enriched.filter(item => item.isMedicaoLancada && item.foraDaSequencia);
+      const mismatchBox = document.getElementById("dateMismatchAlert");
+      const mismatchText = document.getElementById("dateMismatchText");
+      if (divergentes.length > 0) {
+        mismatchBox.style.display = "flex";
+        mismatchText.textContent =
+          `Alerta de data fora da sequência: ${divergentes.length} medição(ões) lançada(s) em data não cadastrada na sequência da obra (${divergentes.map(d => `#${d.numeroMedicao} em ${d.data} [${obraMap[d.obraId] || "-"}]`).join(", ")}). Corrija a data de lançamento da medição.`;
+      } else {
+        mismatchBox.style.display = "none";
+      }
+
+      const masterChk = document.getElementById("chkTodasDatas");
+      if (masterChk) {
+        masterChk.checked = enriched.length > 0 && enriched.every(item => selectedDataKeys.has(getDataKey(item)));
+      }
+
+      document.getElementById("todasDatasBody").innerHTML = enriched.map(item => {
+        const key = getDataKey(item);
+        const checkedAttr = selectedDataKeys.has(key) ? "checked" : "";
+        const rowClass = item.foraDaSequencia ? "row-fora-agenda" : "";
+        const alertaBadge = item.foraDaSequencia
+          ? `<span class="badge b-err" style="margin-left:4px">Data não cadastrada na sequência</span><span class="alert-inline">⚠ Corrigir data de lançamento da medição</span>`
+          : "";
+
+        return `
+          <tr class="${rowClass}">
+            <td class="no-print">
+              <input type="checkbox" class="row-data-chk" ${checkedAttr} onchange="toggleSelecaoDataItem('${key}', this.checked)" />
+            </td>
+            <td><strong>${item.data}</strong></td>
+            <td>${empMap[item.empreiteiroId] || "-"}</td>
+            <td>${obraMap[item.obraId] || "-"}</td>
+            <td>
+              <span class="badge ${item.foraDaSequencia ? "b-err" : (item.paga ? "b-ok" : "b-warn")}">${item.situacao}</span>
+              ${alertaBadge}
+            </td>
+            <td class="no-print">
+              ${item.isMedicaoLancada ? `<button class="btn btn-warn btn-sm" onclick="editarCorrigirMedicao('${item.medicaoId}')">Corrigir Medição</button>` : ""}
+              ${item.isProgramada ? `<button class="btn btn-warn btn-sm" onclick="irAjustarDataNaAgenda('${item.agendaId}', '${item.dataOriginal || item.data}')">Atualizar</button>` : ""}
+              ${item.isProgramada ? `<button class="btn btn-danger btn-sm" onclick="excluirDataEspecificaAgenda('${item.agendaId}', '${item.data}')">Excluir Data</button>` : ""}
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">Imprimir</button>
+              <button class="btn btn-secondary btn-sm" onclick="compartilharTexto('Data: ${item.data} - ${obraMap[item.obraId] || ""} (${item.situacao})')">Compartilhar</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted)">Nenhuma data encontrada.</td></tr>`;
+
+      atualizarBarraSelecaoDatas();
+    }
+
+    /* Agente IA */
+    function toggleAI() {
+      document.getElementById("aiDrawer").classList.toggle("open");
+    }
+
+    function lerSecaoDOM(sectionId) {
+      const sec = document.getElementById(sectionId);
+      if (!sec) return { titulo: "", campos: [], botoes: [] };
+      const titulo = sec.querySelector("h2")?.textContent?.trim() || sec.querySelector("h3")?.textContent?.trim() || sectionId;
+      const campos = Array.from(sec.querySelectorAll("label")).map(l => l.textContent.replace("*", "").trim()).filter(Boolean);
+      const botoes = Array.from(sec.querySelectorAll("button")).map(b => b.textContent.trim()).filter(Boolean);
+      return { titulo, campos, botoes };
+    }
+
+    function responderAgenteIA(pergunta) {
+      const q = pergunta.toLowerCase().trim();
+      const empMap = Object.fromEntries(state.empreiteiros.map(e => [e.id, e.nome]));
+      const visObras = state.obras.filter(o => canAccess(o.criadoPor));
+      const visMed = state.medicoes.filter(m => canAccess(m.criadoPor));
+      const visAg = state.agendas.filter(a => canAccess(a.criadoPor));
+
+      if (q.includes("empreiteir") && (q.includes("como") || q.includes("cadastr") || q.includes("aba") || q.includes("funciona") || q.includes("pix") || q.includes("banco"))) {
+        const info = lerSecaoDOM("tab-empreiteiros");
+        return `Na aba <strong>Empreiteiros</strong> (${info.campos.join(", ")}):
+1. Preencha o <strong>Nome do empreiteiro</strong> (obrigatório) e o <strong>Telefone de contato</strong>.
+2. Se quiser cadastrar dados bancários, clique em <strong>+ Dados bancários (Pix / Depósito)</strong>, escolha <strong>Chave Pix</strong> ou <strong>Depósito Bancário</strong> (tipo de conta, banco, agência e conta).
+3. Clique em <strong>Salvar Empreiteiro</strong>. Na tabela abaixo você pode usar <strong>Atualizar</strong>, <strong>Compartilhar / Imprimir</strong> ou <strong>Excluir</strong>.`;
+      }
+
+      if ((q.includes("obra") && (q.includes("cadastr") || q.includes("como") || q.includes("criar") || q.includes("adendo") || q.includes("etapa") || q.includes("sindico") || q.includes("diario"))) || q.includes("cadastro de obras")) {
+        const info = lerSecaoDOM("tab-cadastro-obras");
+        return `Na aba <strong>Cadastro de Obras</strong> (${info.campos.slice(0, 12).join(", ")}...):
+1. Informe <strong>Nome da obra</strong>, <strong>Tipo de serviço</strong> e <strong>Status da obra</strong>.
+2. Digite o <strong>CEP</strong> para preencher o endereço automaticamente (ou informe logradouro, número e complemento).
+3. Selecione o <strong>Empreiteiro da obra</strong> (ou clique em <strong>+ Novo Empreiteiro</strong>) e o <strong>Valor Total da Empreita (R$)</strong>.
+4. Preencha <strong>Síndico atual</strong> e mandato (ou use <strong>+ Incluir novo síndico</strong>) e defina <strong>Data de início</strong> e <strong>Dias úteis de prazo</strong> para calcular a previsão de término.
+5. Adicione <strong>Etapas</strong> respeitando o saldo disponível, aplique <strong>Adendos</strong> se precisar somar valor e criar etapa, preencha o <strong>Diário de Obras</strong> e clique em <strong>Salvar Obra</strong>.`;
+      }
+
+      if (q.includes("consulta de obras") || (q.includes("obra") && (q.includes("consult") || q.includes("filtr") || q.includes("exigir corre")))) {
+        const info = lerSecaoDOM("tab-consulta-obras");
+        return `Na aba <strong>Consulta de Obras</strong> (${info.campos.join(", ")}):
+1. Use os filtros por obra, empreiteiro ou status para localizar o registro.
+2. Em cada linha você pode usar <strong>Atualizar</strong> (leva ao Cadastro de Obras preenchido), <strong>Imprimir</strong>, <strong>Compartilhar</strong> ou <strong>Excluir</strong>.
+3. No perfil <strong>Administrador</strong>, também aparece o botão <strong>Exigir Correção</strong>, que envia o motivo ao supervisor responsável.`;
+      }
+
+      if ((q.includes("medi") && (q.includes("lan") || q.includes("pagar") || q.includes("como") || q.includes("preju") || q.includes("despesa") || q.includes("corrig"))) && !q.includes("consulta") && !q.includes("dias das medi") && !q.includes("todas as datas")) {
+        const info = lerSecaoDOM("tab-medicoes");
+        return `Na aba <strong>Medições</strong> (${info.campos.join(", ")}):
+1. Selecione o <strong>Empreiteiro</strong>, a <strong>Obra do empreiteiro</strong> e a <strong>Data de pagamento</strong>.
+2. Marque uma ou mais etapas com saldo disponível e digite o <strong>Valor a Pagar (R$)</strong> (limitado ao saldo da etapa).
+3. Para descontar prejuízo ou despesa extraordinária, preencha nome, valor e escolha a etapa de origem com saldo suficiente.
+4. Clique em <strong>Registrar Medição</strong>. Para alterar ou apagar uma medição existente, use <strong>Atualizar / Corrigir</strong> ou <strong>Excluir</strong> (os valores são estornados e reaplicados nos saldos da obra).`;
+      }
+
+      if (q.includes("consulta de medi") || (q.includes("medi") && q.includes("consult"))) {
+        const info = lerSecaoDOM("tab-consulta-medicoes");
+        return `Na aba <strong>Consulta de Medições</strong> (${info.campos.join(", ")}):
+1. Filtre por obra ou empreiteiro.
+2. Veja o número da medição, data, etapas pagas, descontos de prejuízo e observação, com ações de <strong>Atualizar / Corrigir</strong>, <strong>Imprimir</strong>, <strong>Compartilhar</strong> ou <strong>Excluir</strong>.`;
+      }
+
+      if (q.includes("dias das medi") || (q.includes("agenda") && (q.includes("como") || q.includes("funciona") || q.includes("configur") || q.includes("periodic")))) {
+        const info = lerSecaoDOM("tab-agenda");
+        return `Na aba <strong>Dias das Medições</strong> (${info.campos.join(", ")}):
+1. Escolha o <strong>Empreiteiro</strong> e a <strong>Obra</strong> (1 sequência por obra), a <strong>Periodicidade</strong> (1 a 4 semanas), a <strong>Quantidade de datas</strong> e a <strong>Data base</strong>.
+2. Para deslocar datas mantendo a periodicidade nas seguintes, defina <strong>Ajuste de dias</strong>, <strong>Número de dias</strong> e <strong>Data de pagamento a ajustar</strong>, depois clique em <strong>Salvar Configuração</strong>.
+3. Na lista abaixo, você pode excluir uma data específica no <strong>×</strong>, editar a sequência ou excluir a sequência inteira.`;
+      }
+
+      if (q.includes("todas as datas") || (q.includes("data") && (q.includes("lote") || q.includes("selecion") || q.includes("fora da sequ") || q.includes("alerta")))) {
+        const info = lerSecaoDOM("tab-datas");
+        return `Na aba <strong>Todas as Datas</strong> (${info.campos.join(", ")}):
+1. Filtre por empreiteiro, obra ou tipo (todas, medição paga ou pagamento programado).
+2. Marque uma ou mais datas para usar a barra em lote: <strong>Ajustar Selecionadas</strong> (mantendo periodicidade), <strong>Excluir Programadas Selecionadas</strong>, <strong>Imprimir</strong> ou <strong>Compartilhar Selecionadas</strong>.
+3. Medições lançadas fora da sequência cadastrada da obra aparecem destacadas com alerta para corrigir a data de lançamento.`;
+      }
+
+      if (q.includes("dashboard") || q.includes("kpi") || q.includes("indicador")) {
+        const info = lerSecaoDOM("tab-dashboard");
+        return `Na aba <strong>Dashboard</strong> (${info.titulo}):
+1. Exibe os cards de resumo (Obras Visíveis, Empreiteiros, Valor Total Contratado e Total Medido / Pago) conforme o perfil/usuário selecionado no topo.
+2. Abaixo mostra a tabela de resumo das obras visíveis com status, previsão de término, valor total, supervisor e pendência de correção.`;
+      }
+
+      const obraCitada = visObras.find(o => o.nome && q.includes(o.nome.toLowerCase()));
+      if (obraCitada) {
+        const saldoObra = (obraCitada.etapas || []).reduce((s, et) => s + Number(et.saldo || 0), 0);
+        return `Obra <strong>${obraCitada.nome}</strong>: status <strong>${obraCitada.status}</strong>, empreiteiro ${empMap[obraCitada.empreiteiroId] || "-"}, valor total ${fmtBRL(obraCitada.valorTotal)}, saldo nas etapas ${fmtBRL(saldoObra)} e previsão ${obraCitada.previsao || "-"}.`;
+      }
+
+      const empCitado = state.empreiteiros.find(e => e.nome && q.includes(e.nome.toLowerCase()));
+      if (empCitado) {
+        const b = empCitado.banco;
+        const dados = b?.tipo === "pix" ? `Pix: ${b.chavePix || "-"}` : b?.tipo === "deposito" ? `${b.tipoConta} • ${b.bancoNome} • Ag ${b.agencia} • Cc ${b.conta}` : "Não informado";
+        return `Empreiteiro <strong>${empCitado.nome}</strong>: telefone ${empCitado.telefone || "-"} e dados bancários (${dados}).`;
+      }
+
+      if (q.includes("quantas obras") || q.includes("total de obras")) return `Há ${visObras.length} obra(s) visível(is) para ${currentUser()} (${currentRole()}).`;
+      if (q.includes("quantos empreiteiros")) return `Há ${state.empreiteiros.length} empreiteiro(s) cadastrado(s).`;
+      if (q.includes("quantas medi")) return `Há ${visMed.length} medição(ões) lançada(s) visível(is).`;
+      if (q.includes("quantas sequ")) return `Há ${visAg.length} sequência(s) de datas cadastrada(s) visível(is).`;
+
+      return "Pergunte especificamente sobre como usar uma aba (ex.: como cadastrar empreiteiros, cadastrar obras, lançar medições, configurar dias das medições, usar todas as datas ou dashboard).";
+    }
+
+    document.getElementById("aiForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("aiInput");
+      const q = input.value.trim();
+      if (!q) return;
+
+      const log = document.getElementById("aiLog");
+      log.innerHTML += `<div class="ai-msg ai-user">${q}</div>`;
+      const resp = responderAgenteIA(q);
+      log.innerHTML += `<div class="ai-msg ai-bot">${resp}</div>`;
+      input.value = "";
+      log.scrollTop = log.scrollHeight;
+    });
+
+    renderAll();
+    syncFromServer();
+  </script>
+</body>
+</html>
